@@ -1,0 +1,22 @@
+{
+  "name": "fena-ecommerce",
+  "version": "1.6.1",
+  "description": "A WooCommerce payment gateway that allows your customers to pay with instant bank transfer via Fena.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@babel/core": "^7.28.4",
+    "@babel/preset-env": "^7.28.3",
+    "@babel/preset-react": "^7.27.1",
+    "@woocommerce/dependency-extraction-webpack-plugin": "^2.2.0",
+    "babel-loader": "^10.0.0",
+    "webpack": "^5.101.3",
+    "webpack-cli": "^6.0.1"
+  },
+  "_euBanksAndWebhooks": "1.6.0"
+}

@@ -1,48 +1,50 @@
-=== Fena Payments for Fena Business Toolkit ===
+=== Fena Payment Gateway for WooCommerce ===
 Contributors: Fena
-Plugin URL: https://github.com/fena-co/fena-woocommerce-gateway
-Tags: fena, faizpay, woo, woocommerce, ecommerce, commerce, bank, HSBC, Barclay, Royal Bank of Scotland, RBS, Lloyds, Santander, Nationwide, Natwest
+Tags: fena, woocommerce, payments, open-banking, bank-transfer
 Requires at least: 5.0
 Requires PHP: 7.4
-Tested up to: 6.2.2
-Stable tag: 1.2.0
+Tested up to: 6.9
+Stable tag: 1.6.1
 License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Accept instant Open Banking payments in WooCommerce — pay by bank with currency-specific EU and UK banks.
 
 == Description ==
 
-**Streamlined Payment Solutions**
+**Payments made simple**
 
-Experience seamless account-to-account transactions with Fena Payments for the Fena Business Toolkit, enabling your customers to make direct bank transfers with ease. Additionally, benefit from reduced payment processing expenses
+Securely accept account-to-account payments and allow customers to pay you directly from their bank account to yours. Plus, save money on payment processing fees.
 
-Upon activating Fena Payments, featuring Open Banking technology within your WooCommerce checkout, you'll unlock these advantageous functionalities:
+Once you’ve enabled fena powered Open Banking payments in your WooCommerce checkout, you can take advantage of the following features:
 
-* Instant settlement – Enjoy the convenience of having transaction funds promptly deposited into your account.
-* Save on fees – Fena offers a affordable solution with simple subscription billing; our Payments only subscription starts from £4.99 +VAT. 
-* Bank-level security – Employ bank-grade protection for all transactions conducted over the faster payments network.
+* Instant settlement - receive funds from transactions deposited directly to your account
+* Save on fees – process up to £10,000 for only £24.99 per month
+* Bank-level security - all payments are processed via banks on the faster payments network
+* Currency-specific receiver banks for GBP, EUR, SEK, CZK, RON, PLN, HUF and DKK
+* Signed webhook verification (RSA-SHA256)
 
-**Effortlessly Oversee Transactions via Fena Payments**
+**Manage transactions comfortably from the Fena Business Portal**
 
-Fena Payments simplifies the management of all your transactions, including those from WooCommerce.
+Use our business portal to easily manage all your transactions, WooCommerce or otherwise.
 
-Within our Toolkit Portal, you have the ability to:
-* Access detailed information on e-commerce payments as well as other financial transactions
-* Handle banking details for straightforward transfers across all your orders.
-* Incorporate new services and enable your plugins and integrations effortlessly.
+From our *Business Portal,* you can:
+* View the details of both ecommerce payments and other transactions.
+* Manage bank details for direct transfers for all your orders
+* Add new integrations and activate your plug-in and integrations
 
-**Flexible Pricing Options**
+**Pay as you go**
 
-The Fena Payment offers complimentary installation and is devoid of initial setup charges. Process transactions up to £2,000 at a fee of £4.99 per month. [Discover more about our pricing structure.]
-(https://www.fena.co/pricing/.")
+Fena Payment Gateway is *free to install*, with *no setup costs.* Process up to £2,000 for just £4.99 per month. [Read more about pricing.](https://www.fena.co/pricing "Read more about pricing.")
 
+**Supported by the Fena team**
 
-**Dedicated Support from the Fena Team**
-
-Our support team, based in the UK, is readily available to assist with any questions related to the installation, setup, or use of the Fena Payments. For support, simply submit a request on [our help page.](https://help.fena.co "our support page")
+Our UK-based support team is available to answer any questions you may have about the Fena Payment Gateway installation, setup, or use. For assistance, open a ticket on [our support page](https://help.fena.co "our support page")
 
 
 **About Fena**
 
-Fena represents an alternative payment method to traditional debit and credit card payments, facilitating direct, instant bank transfers for businesses through websites, payment links, invoice payments, and QR codes.
+Fena is an alternative payment method to debit and credit cards. It allows businesses to get paid directly and instantly into their bank account from websites, via payment links, invoice payments and QR codes.
 
 Fena is fully regulated by the FCA. Here is a link to the [FCA register](https://register.fca.org.uk/s/firm?id=0014G00002YtfohQAB "FCA register")
 
@@ -56,9 +58,19 @@ Fena is fully regulated by the FCA. Here is a link to the [FCA register](https:/
 
 *TRY IT NOW*
 
-To begin using Fena Payments on your ecommerce store, just install it and follow the instructions here. Need further assistance? Reach out to us at support@fena.co
+To try Fena Payments Gateway on your store, simply install it and follow the guide here.
+Need more support? Please contact us on support@fena.co
 
-*Contributors & Developers*
-The "Fena Payments for the Fena Business Toolkit: WooCommerce" is open-source software. The following people have contributed to this plugin.
-Qasim Malik (Software Developer at Fena).
+== Changelog ==
 
+= 1.6.1 =
+* Age Verification pack (dev): EU banks + webhook RSA
+* Self-declared DOB age gate (admin enable + min age)
+* Cart backup/restore for wiped line items; fena_ob normalize
+* BBL-safe SDK method_exists guards for setCurrency/setPaymentType
+
+
+= 1.6.0 =
+* Combined release: EU banks (per-currency receivers) + webhook RSA signature verification
+* Temporary: Pay by Card / Fena Checkout unavailable — use Pay by Bank
+* Currency-specific EU bank support for GBP, EUR, SEK, CZK, RON, PLN, HUF, DKK

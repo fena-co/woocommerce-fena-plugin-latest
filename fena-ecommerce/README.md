@@ -1,4 +1,4 @@
-# Fena Commerce for Fena Business Toolkit
+# Fena Commerce for WooCommerce
 
 A WooCommerce payment gateway that allows your customers to pay with instant bank transfer via Fena.
 
@@ -9,12 +9,12 @@ A WooCommerce payment gateway that allows your customers to pay with instant ban
 This plugin is available on the [WordPress.org plugin repository], and can be installed either directly from there or from the admin dashboard within your website.
 
 #### Within your WordPress dashboard
-
 1. Visit ‘Plugins > Add New’
 2. Search for ‘Fena Commerce’
 3. Activate Fena Commerce from your Plugins page.
 
 ### SVN Commands
-
-svn add --force \* --auto-props --parents --depth infinity -q
+svn add --force * --auto-props --parents --depth infinity -q
 svn commit -m '1.0.11 update'
+
+[EU Banks Update 1.5.7 — TortoiseSVN touch (no webhook RSA in this package).]

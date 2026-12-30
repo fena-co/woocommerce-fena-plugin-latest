@@ -1,0 +1,658 @@
+/* EU Banks Update 1.5.7 — TortoiseSVN touch (no webhook RSA in this package). */
+/* Fena WooCommerce gateway — admin settings */
+
+.fena-admin {
+  --fena-navy: #13273f;
+  --fena-navy-soft: #1c3554;
+  --fena-teal: #2cd19e;
+  --fena-teal-bright: #3ce396;
+  --fena-teal-dim: rgba(44, 209, 158, 0.12);
+  --fena-surface: #ffffff;
+  --fena-bg: #f4f7fa;
+  --fena-border: #e2e8f0;
+  --fena-muted: #64748b;
+  --fena-text: #0f172a;
+  --fena-danger: #dc2626;
+  --fena-danger-bg: #fef2f2;
+  --fena-radius: 14px;
+  --fena-shadow: 0 1px 2px rgba(19, 39, 63, 0.04), 0 8px 24px rgba(19, 39, 63, 0.06);
+  max-width: 920px;
+  margin: 12px 0 32px;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: var(--fena-text);
+}
+
+.fena-admin * {
+  box-sizing: border-box;
+}
+
+.fena-admin-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 28px 26px;
+  border-radius: var(--fena-radius);
+  background:
+    radial-gradient(ellipse 80% 120% at 100% 0%, rgba(44, 209, 158, 0.22), transparent 55%),
+    linear-gradient(145deg, var(--fena-navy) 0%, var(--fena-navy-soft) 100%);
+  color: #fff;
+  box-shadow: var(--fena-shadow);
+  margin-bottom: 20px;
+}
+
+.fena-admin-hero__brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.fena-admin-hero__mark {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.fena-admin-hero__mark img {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+/* WP admin sets its own heading colour, so the hero title needs it re-stated. */
+.fena-admin .fena-admin-hero .fena-admin-hero__title,
+h2.fena-admin-hero__title {
+  margin: 0 0 4px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.fena-admin .fena-admin-hero .fena-admin-hero__sub,
+p.fena-admin-hero__sub {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 420px;
+}
+
+.fena-admin-hero__actions {
+  flex-shrink: 0;
+}
+
+.fena-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.fena-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.fena-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.fena-btn--primary {
+  background: linear-gradient(135deg, var(--fena-teal) 0%, var(--fena-teal-bright) 100%);
+  color: var(--fena-navy);
+  box-shadow: 0 4px 14px rgba(44, 209, 158, 0.35);
+}
+
+.fena-btn--primary:hover:not(:disabled) {
+  box-shadow: 0 6px 18px rgba(44, 209, 158, 0.45);
+  color: var(--fena-navy);
+}
+
+.fena-btn--ghost {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.fena-btn--ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.fena-btn--secondary {
+  background: var(--fena-navy);
+  color: #fff;
+}
+
+.fena-btn--secondary:hover:not(:disabled) {
+  background: var(--fena-navy-soft);
+  color: #fff;
+}
+
+.fena-btn--outline {
+  background: #fff;
+  color: var(--fena-navy);
+  border: 1px solid var(--fena-border);
+}
+
+.fena-btn--outline:hover:not(:disabled) {
+  border-color: #cbd5e1;
+  background: var(--fena-bg);
+  color: var(--fena-navy);
+}
+
+.fena-btn--sm {
+  padding: 7px 12px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+.fena-btn__spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(19, 39, 63, 0.2);
+  border-top-color: var(--fena-navy);
+  border-radius: 50%;
+  animation: fena-spin 0.7s linear infinite;
+  display: none;
+}
+
+.fena-btn.is-loading .fena-btn__spinner {
+  display: inline-block;
+}
+
+.fena-btn.is-loading .fena-btn__label {
+  opacity: 0.7;
+}
+
+@keyframes fena-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fena-card {
+  background: var(--fena-surface);
+  border: 1px solid var(--fena-border);
+  border-radius: var(--fena-radius);
+  box-shadow: var(--fena-shadow);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.fena-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 0;
+}
+
+.fena-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--fena-navy);
+  letter-spacing: -0.01em;
+}
+
+.fena-card__desc {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--fena-muted);
+  line-height: 1.45;
+}
+
+.fena-card__body {
+  padding: 16px 22px 20px;
+}
+
+.fena-url-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.fena-url-item {
+  background: var(--fena-bg);
+  border: 1px solid var(--fena-border);
+  border-radius: 12px;
+  padding: 14px 14px 12px;
+}
+
+.fena-url-item__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fena-muted);
+}
+
+.fena-url-item__value {
+  margin: 0;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--fena-border);
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--fena-navy);
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.fena-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+.fena-field-grid--single {
+  grid-template-columns: 1fr;
+}
+
+.fena-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fena-field--full {
+  grid-column: 1 / -1;
+}
+
+.fena-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fena-navy);
+}
+
+.fena-field .description,
+.fena-field__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fena-muted);
+  line-height: 1.4;
+}
+
+.fena-field input[type="text"],
+.fena-field input[type="password"],
+.fena-field select,
+.fena-field textarea {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--fena-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--fena-text);
+  font-size: 13.5px;
+  line-height: 1.4;
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fena-field input:focus,
+.fena-field select:focus,
+.fena-field textarea:focus {
+  border-color: var(--fena-teal);
+  box-shadow: 0 0 0 3px var(--fena-teal-dim);
+  outline: none;
+}
+
+.fena-field input[readonly] {
+  background: var(--fena-bg);
+  color: var(--fena-muted);
+}
+
+.fena-validate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.fena-status {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.fena-status.is-visible {
+  display: inline-flex;
+}
+
+.fena-status--ok {
+  background: var(--fena-teal-dim);
+  color: #0f766e;
+  border: 1px solid rgba(44, 209, 158, 0.35);
+}
+
+.fena-status--err {
+  background: var(--fena-danger-bg);
+  color: var(--fena-danger);
+  border: 1px solid #fecaca;
+}
+
+.fena-toggles {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.fena-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--fena-border);
+  border-radius: 12px;
+  background: var(--fena-bg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.fena-toggle:hover {
+  border-color: #cbd5e1;
+  background: #eef3f8;
+}
+
+.fena-toggle input {
+  margin: 3px 0 0;
+  accent-color: var(--fena-teal);
+}
+
+.fena-toggle__text strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--fena-navy);
+  margin-bottom: 2px;
+}
+
+.fena-toggle__text span {
+  font-size: 12px;
+  color: var(--fena-muted);
+  line-height: 1.4;
+}
+
+.fena-methods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.fena-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fena-mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--fena-border);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.fena-mode:hover {
+  border-color: #cbd5e1;
+}
+
+.fena-mode:has(input:checked) {
+  border-color: var(--fena-teal);
+  box-shadow: 0 0 0 3px var(--fena-teal-dim);
+  background: linear-gradient(180deg, #f6fffb 0%, #fff 100%);
+}
+
+.fena-mode input {
+  margin: 3px 0 0;
+  accent-color: var(--fena-teal);
+}
+
+.fena-mode__body strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--fena-navy);
+  margin-bottom: 2px;
+}
+
+.fena-mode__body span {
+  font-size: 12px;
+  color: var(--fena-muted);
+  line-height: 1.4;
+}
+
+.fena-currency-groups {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.fena-currency-group {
+  border-top: 1px solid var(--fena-border);
+  padding-top: 16px;
+}
+
+.fena-currency-group[hidden] {
+  display: none;
+}
+
+.fena-currency-group__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.fena-currency-group__header strong {
+  color: var(--fena-navy);
+  font-size: 13.5px;
+}
+
+.fena-currency-group__header span {
+  color: var(--fena-muted);
+  font-size: 12px;
+}
+
+.fena-currency-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fena-currency-grid--gbp {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fena-currency-card {
+  min-width: 0;
+  border: 1px solid var(--fena-border);
+  border-radius: 12px;
+  background: var(--fena-bg);
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.fena-currency-grid--gbp .fena-currency-card {
+  max-width: 100%;
+}
+
+.fena-currency-card.is-enabled {
+  border-color: var(--fena-teal);
+  box-shadow: 0 0 0 3px var(--fena-teal-dim);
+  background: #fff;
+}
+
+.fena-currency-card__toggle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  cursor: pointer;
+}
+
+.fena-currency-card__toggle input {
+  margin: 0;
+  accent-color: var(--fena-teal);
+}
+
+.fena-currency-card__identity {
+  min-width: 0;
+}
+
+.fena-currency-card__identity strong,
+.fena-currency-card__identity span {
+  display: block;
+}
+
+.fena-currency-card__identity strong {
+  color: var(--fena-navy);
+  font-size: 14px;
+}
+
+.fena-currency-card__identity span,
+.fena-currency-card__region {
+  color: var(--fena-muted);
+  font-size: 11.5px;
+}
+
+.fena-currency-card__region {
+  text-align: right;
+}
+
+.fena-currency-card__bank {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 13px 14px;
+}
+
+.fena-currency-card__bank[hidden] {
+  display: none;
+}
+
+.fena-currency-card__bank label {
+  color: var(--fena-navy);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fena-currency-card__bank select {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--fena-border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--fena-text);
+}
+
+.fena-currency-card__bank select:focus {
+  border-color: var(--fena-teal);
+  box-shadow: 0 0 0 3px var(--fena-teal-dim);
+  outline: none;
+}
+
+.fena-method {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--fena-border);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fena-method:hover {
+  border-color: #cbd5e1;
+}
+
+.fena-method:has(input:checked) {
+  border-color: var(--fena-teal);
+  box-shadow: 0 0 0 3px var(--fena-teal-dim);
+  background: linear-gradient(180deg, #f6fffb 0%, #fff 100%);
+}
+
+.fena-method input {
+  margin: 0;
+  accent-color: var(--fena-teal);
+}
+
+.fena-method strong {
+  font-size: 13px;
+  color: var(--fena-navy);
+}
+
+.fena-method span {
+  font-size: 11.5px;
+  color: var(--fena-muted);
+  line-height: 1.35;
+}
+
+.fena-admin .woocommerce-save-button,
+.woocommerce .fena-admin ~ p.submit .button-primary,
+#mainform .fena-admin + p.submit .button-primary {
+  /* leave WC save button alone */
+}
+
+@media (max-width: 782px) {
+  .fena-admin-hero {
+    flex-direction: column;
+    padding: 22px;
+  }
+
+  .fena-field-grid,
+  .fena-methods,
+  .fena-modes,
+  .fena-currency-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fena-currency-group__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+}

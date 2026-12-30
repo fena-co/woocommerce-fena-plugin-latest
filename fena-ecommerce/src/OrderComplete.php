@@ -1,96 +1,87 @@
 <?php
-
+// EU Banks Update 1.5.7 — TortoiseSVN touch (no webhook RSA in this package).
 
 namespace FenaCommerceGateway;
-
 
 class OrderComplete
 {
     public static function title($old)
     {
         global $woocommerce;
-    
-
-// Get the stored string
-
 
         $order_number = self::getOrderNumber();
         $status = self::getOrderStatus();
+        $logger = FenaLogger::getInstance();
 
-        $args    = array(
-            'post_type'      => 'shop_order',
-            'post_status'    => 'any',
-            'meta_query'     => array(
-                array(
-                    'key'        => '_alg_wc_full_custom_order_number',
-                    'value'      => $order_number,  //here you pass the Order Number
-                    'compare'    => '=',
-                )
-            )
-        );
-        $query   = new \WP_Query( $args );
-        if ( !empty( $query->posts ) ) {
-            $orderId = $query->posts[ 0 ]->ID;
-        } else {
-            $args    = array(
-                'post_type'      => 'shop_order',
-                'post_status'    => 'any',
-                'meta_query'     => array(
-                    array(
-                        'key'        => '_order_number',
-                        'value'      => $order_number,  //here you pass the Order Number
-                        'compare'    => '=',
-                    )
-                )
-            );
-            $query   = new \WP_Query( $args );
-            if ( !empty( $query->posts ) ) {
-                $orderId = $query->posts[ 0 ]->ID;
+        $orderId = null;
+
+        $meta_keys = ['_alg_wc_full_custom_order_number', '_order_number'];
+        foreach ($meta_keys as $key) {
+            $query = new \WP_Query([ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Required for order lookup
+                'post_type' => 'shop_order',
+                'post_status' => 'any',
+                'meta_query' => [
+                    [
+                        'key' => $key,
+                        'value' => $order_number,
+                        'compare' => '=',
+                    ]
+                ],
+            ]);
+            if (!empty($query->posts)) {
+                $orderId = $query->posts[0]->ID;
+                break;
             }
         }
 
-        if (!isset($orderId)) {
-            error_log( "Order ID not found" );
-            die();
+        if (!$orderId) {
+            $logger->warning('Order ID not found for order number', ['order_number' => $order_number]);
+            return $old;
         }
 
         $order = wc_get_order($orderId);
 
-        if ($order === false) {
-            error_log( 'No order found!' );
+        if (!$order) {
+            $logger->warning('No order found after lookup', ['order_id' => $orderId]);
             return $old;
         }
 
-        $paymentMethod = $order->get_payment_method();
-        if ($paymentMethod != 'fena_payment') {
+        if ($order->get_payment_method() !== 'fena_payment') {
             return $old;
         }
 
-        if ($status == 'rejected') {
-            return "Your payment has been cancelled";
+        if ($status === 'rejected') {
+            // translators: Message shown when payment is rejected on thank you page
+            return esc_html__('Your payment has been cancelled.', 'fena-ecommerce-toolkit');
         }
 
         return $old;
     }
 
-    public
-    static function text($old)
+    public static function text($old)
     {
         if (self::checkOrderStatus()) {
             return $old;
         }
-        return "Unfortunately your payment has been rejected.";
+
+        // translators: Message shown below the title if payment was rejected
+        return esc_html__('Unfortunately your payment has been rejected.', 'fena-ecommerce-toolkit');
     }
 
-    private
-    static function getOrderStatus()
+    private static function getOrderStatus()
     {
-        return isset($_GET['status']) ? sanitize_text_field($_GET['status']) : "rejected";
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        return isset($_GET['status']) ? sanitize_text_field(wp_unslash($_GET['status'])) : 'rejected';
     }
 
-    private
-    static function getOrderNumber()
+    private static function getOrderNumber()
     {
-        return isset($_GET['order_id']) ? sanitize_text_field($_GET['order_id']) : "0";
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        return isset($_GET['order_id']) ? sanitize_text_field(wp_unslash($_GET['order_id'])) : '0';
+    }
+
+    private static function checkOrderStatus()
+    {
+        return self::getOrderStatus() !== 'rejected';
     }
 }

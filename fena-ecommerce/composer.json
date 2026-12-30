@@ -16,5 +16,6 @@
     "psr-4": {
       "FenaCommerceGateway\\": "src"
     }
-  }
+  },
+  "_euBanksUpdate": "1.6.1"
 }
