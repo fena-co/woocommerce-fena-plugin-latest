@@ -85,3 +85,5 @@ $provider = Provider::createProvider(
 );
 $payment->setProvider($provider);
 ```
+
+[EU Banks Update 1.5.7 — TortoiseSVN touch (no webhook RSA in this package).]
