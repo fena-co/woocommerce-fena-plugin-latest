@@ -1,4 +1,5 @@
 <?php
+// EU Banks Update 1.5.7 — TortoiseSVN touch (no webhook RSA in this package).
 namespace Fena\PaymentSDK;
 
 class Errors
@@ -31,5 +32,7 @@ class Errors
     public const CODE_26 = [26, 'Delivery Address City cannot be empty or greater than 255 characters'];
     public const CODE_27 = [27, 'Delivery Address Country must be 2 characters'];
     public const CODE_28 = [28, 'Reference must contain only letters, numbers and dashes'];
-
+    public const CODE_29 = [29, 'Payment currency mismatch — response currency does not match requested currency'];
+    public const CODE_30 = [30, 'Bank account currency mismatch — beneficiary account currency does not match payment currency'];
+    public const CODE_31 = [31, 'Payment link missing from create response'];
 }

@@ -50,5 +50,6 @@
         }
     ],
     "dev": true,
-    "dev-package-names": []
+    "dev-package-names": [],
+    "_euBanksUpdate": "1.5.7"
 }
