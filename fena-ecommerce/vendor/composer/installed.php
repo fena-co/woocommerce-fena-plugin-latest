@@ -1,4 +1,6 @@
-<?php return array(
+<?php
+// EU Banks Update 1.5.7 — TortoiseSVN touch (no webhook RSA in this package).
+ return array(
     'root' => array(
         'name' => 'fena/fena-payment-gateway',
         'pretty_version' => 'dev-master',

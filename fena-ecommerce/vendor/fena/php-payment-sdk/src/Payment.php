@@ -1,13 +1,20 @@
 <?php
+// EU Banks Update 1.5.7 — TortoiseSVN touch (no webhook RSA in this package).
 
 namespace Fena\PaymentSDK;
 
 use Fena\PaymentSDK\Helper\NumberFormatter;
 
+/**
+ * Fena Payment SDK — create-and-process + currency echo assertions.
+ *
+ * EU Banks Update: presentment currency + bankAccount currency checks.
+ * TEMP: card / checkout paymentMethod cases commented — Pay by Bank (link) only.
+ */
 class Payment
 {
-    private $endpoint = 'https://epos.api.fena.co/open/payments/single/create-and-process';
-    private $checkEndpoint = 'https://epos.api.fena.co/public/payment-flow/payment/';
+    private $endpoint = 'https://epos.api.stage-gcp.fena.co/open/payments/single/create-and-process';
+    private $checkEndpoint = 'https://epos.api.stage-gcp.fena.co/public/payment-flow/payment/';
 
     protected $refNumber;
     protected $orderId;
@@ -19,16 +26,20 @@ class Payment
     protected $reference = null;
     protected $hashedId;
     protected $bankAccount;
-    protected $send_email;
     protected $customRedirectURL = null;
+    protected $connection;
+    protected $currency = 'GBP';
 
+    // New fields for conditional logic
+    protected $paymentType = 'bank'; // bank, card, checkout
+    protected $dueDate = null;
 
     /**
      * @param Connection $connection
-     * @param string $orderId client order id
-     * @param string $amount amount in 2 decimal places
-     * @param string $bankAccount is the bank ID of the customer
-     * @param string|null $customRedirectUrl custom redirect URL for the current payment
+     * @param string $amount
+     * @param string $reference
+     * @param string $bankAccount
+     * @param string|null $customRedirectURL
      * @return Error|Payment
      */
     public static function createPayment(
@@ -38,17 +49,14 @@ class Payment
         string $bankAccount,
         ?string $customRedirectURL = null
     ) {
-        // validate amount
         if ($amount == '' || $amount == '0.00' || (float) $amount < 0) {
             return new Error(Errors::CODE_4);
         }
 
-        // validate amount
         if (!NumberFormatter::validateTwoDecimals($amount)) {
             return new Error(Errors::CODE_5);
         }
 
-        // validate order id is greater than 18
         if (strlen($reference) > 12) {
             return new Error(Errors::CODE_6);
         }
@@ -56,94 +64,86 @@ class Payment
         return new Payment($connection, $reference, $amount, $bankAccount, $customRedirectURL);
     }
 
-    /**
-     * Payment constructor.
-     * @param Connection $connection
-     * @param $orderId string unique order id
-     * @param $amount  string amount requested
-     * @param $bankAccount string bankID of the customer
-     * @param ?string $customRedirectURL custom redirect URL for the current payment
-     */
     private function __construct(
         Connection $connection,
         string $orderId,
         string $amount,
         string $bankAccount,
-        bool $send_email,
         ?string $customRedirectURL = null
     ) {
         $this->connection = $connection;
         $this->refNumber = $orderId;
         $this->amount = $amount;
         $this->bankAccount = $bankAccount;
-        $this->send_email = $send_email;
-
-
         if (!is_null($customRedirectURL)) {
             $this->customRedirectURL = $customRedirectURL;
         }
     }
 
-
-    /**
-     * Set the optional user for payment
-     * @param User|null $user
-     * @return $this
-     */
     public function setUser(?User $user): Payment
     {
         $this->user = $user;
         return $this;
     }
 
-    /**
-     * Set the optional provider for payment
-     * @param Provider|null $provider
-     * @return $this
-     */
     public function setProvider(?Provider $provider): Payment
     {
         $this->provider = $provider;
         return $this;
     }
 
-    /**
-     * add a new item to a order
-     * @param Item $item
-     * @return $this
-     */
     public function addItem(Item $item): Payment
     {
         $this->items[] = $item->toArray();
         return $this;
     }
 
-    /**
-     * Set the optional delivery Address for payment
-     * @param DeliveryAddress|null $deliveryAddress
-     * @return $this
-     */
     public function setDeliveryAddress(?DeliveryAddress $deliveryAddress): Payment
     {
         $this->deliveryAddress = $deliveryAddress;
         return $this;
     }
 
+    public function setPaymentType(string $type): Payment
+    {
+        $this->paymentType = $type;
+        return $this;
+    }
+
+    public function setDueDate(string $dueDate): Payment
+    {
+        $this->dueDate = $dueDate;
+        return $this;
+    }
+
     /**
-     * process the payment
-     * @return Error|string
+     * Presentment currency for create-and-process (defaults to GBP when omitted by older callers).
      */
+    public function setCurrency(string $currency): Payment
+    {
+        $currency = strtoupper(trim($currency));
+        if ($currency !== '') {
+            $this->currency = $currency;
+        }
+        return $this;
+    }
+
+    public function getCurrency(): string
+    {
+        return $this->currency;
+    }
+
     public function process()
     {
         $curl = curl_init();
         $payload = [
             'reference' => $this->refNumber,
             'amount' => $this->amount,
+            'currency' => $this->currency,
             'bankAccount' => $this->bankAccount,
             'customerEmail' => '',
             'customerName' => '',
             'items' => $this->items,
-            'sendEmail'=> $this->send_email
         ];
 
         if (!is_null($this->customRedirectURL)) {
@@ -151,24 +151,56 @@ class Payment
         }
 
         if ($this->user instanceof User) {
-            $payload['customerEmail'] = (string) $this->user->getEmail();
+            $payload['customerEmail'] = $this->user->getEmail();
             $payload['customerName'] = $this->user->getFirstName() . ' ' . $this->user->getLastName();
         }
 
         if ($this->deliveryAddress instanceof DeliveryAddress) {
-            $payload['deliveryAddress'] =
-                [
-                    'addressLine1' => (string) $this->deliveryAddress->getAddressLine1(),
-                    'addressLine2' => (string) $this->deliveryAddress->getAddressLine2(),
-                    'zipCode' => (string) $this->deliveryAddress->getPostCode(),
-                    'city' => (string) $this->deliveryAddress->getCity(),
-                    'country' => (string) $this->deliveryAddress->getCountry()
-                ];
+            $payload['deliveryAddress'] = [
+                'addressLine1' => $this->deliveryAddress->getAddressLine1(),
+                'addressLine2' => $this->deliveryAddress->getAddressLine2(),
+                'zipCode' => $this->deliveryAddress->getPostCode(),
+                'city' => $this->deliveryAddress->getCity(),
+                'country' => $this->deliveryAddress->getCountry()
+            ];
         }
 
-        $integrationId = $this->connection->getIntegrationId();
-        $integrationSecret = $this->connection->getIntegrationSecret();
-        $headers = array('Content-Type: application/json', "secret-key: {$integrationSecret}", "integration-id: {$integrationId}");
+        // Handle payment type logic
+        // -------------------------------------------------------------------------
+        // EU Banks Update — TEMP: card provider unavailable.
+        // Only Pay by Bank (Open Banking / type=link) is active.
+        // Restore: uncomment the card/checkout cases below.
+        // -------------------------------------------------------------------------
+        switch ($this->paymentType) {
+            /*
+            case 'card':
+                $payload['paymentMethod'] = 'fena_stripe';
+
+                if ($this->dueDate) {
+                    $payload['dueDate'] = $this->dueDate;
+                }
+                break;
+
+            case 'checkout':
+                $payload['paymentMethod'] = 'fena_stripe';
+                $payload['isDoublePayment'] = true;
+                if ($this->dueDate) {
+                    $payload['dueDate'] = $this->dueDate;
+                }
+                break;
+            */
+
+            case 'bank':
+            default:
+                $payload['type'] = 'link';
+                break;
+        }
+
+        $headers = [
+            'Content-Type: application/json',
+            'secret-key: ' . $this->connection->getIntegrationSecret(),
+            'integration-id: ' . $this->connection->getIntegrationId(),
+        ];
 
         curl_setopt($curl, CURLOPT_URL, $this->endpoint);
         curl_setopt($curl, CURLOPT_POST, true);
@@ -178,78 +210,89 @@ class Payment
 
         $response = curl_exec($curl);
 
-        if ($e = curl_error($curl)) {
+        if (curl_error($curl)) {
             return new Error(Errors::CODE_22);
-        } else {
+        }
 
-            // Decoding JSON data
-            $decodedData =
-                json_decode($response, true);
+        $decodedData = json_decode($response, true);
 
+        if (empty($decodedData['created']) || !isset($decodedData['result']) || !is_array($decodedData['result'])) {
+            return new Error(Errors::CODE_22);
+        }
 
-            if ($decodedData['created'] === true) {
-                $link = $decodedData['result']['link'];
-                $pos = strpos($link, "=");
-                $this->hashedId = substr($link, $pos + 1);
-                return $decodedData['result']['link'];
-            } else {
-                return new Error(Errors::CODE_22);
+        $result = $decodedData['result'];
+
+        // Step 4 — post-create assertion (plugin-integration.md)
+        $assert = $this->assertCurrencyEcho($result);
+        if ($assert instanceof Error) {
+            return $assert;
+        }
+
+        if (empty($result['link']) || !is_string($result['link'])) {
+            return new Error(Errors::CODE_31);
+        }
+
+        $link = $result['link'];
+        $pos = strpos($link, '=');
+        $this->hashedId = $pos !== false ? substr($link, $pos + 1) : '';
+
+        return $link;
+    }
+
+    /**
+     * Assert the response presentment currency matches what we sent, and the
+     * receiver bank currency matches the exact currency-specific account selected.
+     * Absent bankAccount.currency means GBP.
+     *
+     * @param array $result
+     * @return true|Error
+     */
+    private function assertCurrencyEcho(array $result)
+    {
+        $expected = strtoupper((string) $this->currency);
+
+        $resultCurrency = isset($result['currency']) ? strtoupper((string) $result['currency']) : '';
+        if ($resultCurrency !== $expected) {
+            return new Error(Errors::CODE_29);
+        }
+
+        $bankCurrency = 'GBP';
+        if (isset($result['bankAccount']) && is_array($result['bankAccount'])) {
+            $raw = $result['bankAccount']['currency'] ?? null;
+            if ($raw !== null && $raw !== '') {
+                $bankCurrency = strtoupper((string) $raw);
             }
         }
+
+        $expectedBank = $expected;
+        if ($bankCurrency !== $expectedBank) {
+            return new Error(Errors::CODE_30);
+        }
+
+        return true;
     }
 
     public function manuallyCheckStatus()
     {
-        $curl = curl_init();
-        $headers = array('Content-Type: application/json');
-        curl_setopt($curl, CURLOPT_URL, $this->checkEndpoint . $this->hashedId);
-        curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-
-        $response = curl_exec($curl);
-
-        if ($e = curl_error($curl)) {
-            return new Error(Errors::CODE_22);
-        } else {
-
-            // Decoding JSON data
-            $decodedData =
-                json_decode($response, true);
-
-
-            if ($decodedData) {
-                return $decodedData;
-            } else {
-                return new Error(Errors::CODE_22);
-            }
-        }
+        return $this->checkStatusByHashedId($this->hashedId);
     }
 
     public function checkStatusByHashedId(string $hashed)
     {
         $curl = curl_init();
-        $headers = array('Content-Type: application/json');
+        $headers = ['Content-Type: application/json'];
         curl_setopt($curl, CURLOPT_URL, $this->checkEndpoint . $hashed);
         curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 
         $response = curl_exec($curl);
 
-        if ($e = curl_error($curl)) {
+        if (curl_error($curl)) {
             return new Error(Errors::CODE_22);
-        } else {
-
-            // Decoding JSON data
-            $decodedData =
-                json_decode($response, true);
-
-
-            if ($decodedData) {
-                return $decodedData;
-            } else {
-                return new Error(Errors::CODE_22);
-            }
         }
+
+        $decodedData = json_decode($response, true);
+        return $decodedData ?: new Error(Errors::CODE_22);
     }
 
     public function getHashedId()
